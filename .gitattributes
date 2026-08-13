@@ -1,0 +1,4 @@
+# This is a Linux-targeted project developed on Windows: keep LF everywhere,
+# shell scripts with CRLF line endings break under bash/WSL.
+* text=auto eol=lf
+*.sh text eol=lf

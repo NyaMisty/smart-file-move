@@ -1,0 +1,12 @@
+# build artifacts
+/merge-mv
+/merge-mv.exe
+*.test
+*.out
+
+# coverage
+coverage.txt
+
+# OS noise
+Thumbs.db
+.DS_Store
