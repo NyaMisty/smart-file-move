@@ -4,6 +4,9 @@
 *.test
 *.out
 
+# goreleaser
+/dist/
+
 # coverage
 coverage.txt
 

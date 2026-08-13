@@ -18,6 +18,13 @@ import (
 	"github.com/NyaMisty/smart-file-move/internal/merge"
 )
 
+// Build metadata, injected via -ldflags by goreleaser (see .goreleaser.yml).
+var (
+	version = "dev"
+	commit  = "none"
+	date    = "unknown"
+)
+
 const usageText = `merge-mv — rename-only move with recursive directory merge (no copy fallback)
 
 Usage:
@@ -43,6 +50,7 @@ preserved by construction — they are never copied, never even read.
 Options:
   -n, --dry-run        show what would be done without changing anything
   -v, --verbose        print every MOVE/MERGE/RMDIR/REPLACE operation
+      --version        print version and exit
       --no-clobber     never replace existing destination entries (default)
       --overwrite      atomically replace existing non-directory entries
       --one-file-system
@@ -68,11 +76,12 @@ func run() int {
 	fs := flag.NewFlagSet("merge-mv", flag.ContinueOnError)
 	fs.Usage = func() { fmt.Fprint(os.Stderr, usageText) }
 
-	var dry, verbose, overwrite, noclobber, oneFS bool
+	var dry, verbose, overwrite, noclobber, oneFS, showVersion bool
 	fs.BoolVar(&dry, "n", false, "alias for --dry-run")
 	fs.BoolVar(&dry, "dry-run", false, "show what would be done without changing anything")
 	fs.BoolVar(&verbose, "v", false, "alias for --verbose")
 	fs.BoolVar(&verbose, "verbose", false, "print every operation")
+	fs.BoolVar(&showVersion, "version", false, "print version and exit")
 	fs.BoolVar(&overwrite, "overwrite", false, "replace existing non-directory destination entries")
 	fs.BoolVar(&noclobber, "no-clobber", false, "never replace existing entries (default)")
 	fs.BoolVar(&oneFS, "one-file-system", true, "fail early on cross-filesystem source/destination")
@@ -82,6 +91,10 @@ func run() int {
 			return 0
 		}
 		return 2
+	}
+	if showVersion {
+		fmt.Printf("merge-mv %s (commit %s, built %s)\n", version, commit, date)
+		return 0
 	}
 	args := fs.Args()
 	if len(args) != 2 {

@@ -1,0 +1,67 @@
+version: 2
+
+project_name: smart-file-move
+
+# merge-mv is Linux-only by design (renameat2/getdents64, //go:build linux).
+# Pure Go, no cgo: fully static binaries for every server architecture.
+builds:
+  - id: merge-mv
+    main: ./cmd/merge-mv
+    binary: merge-mv
+    goos:
+      - linux
+    goarch:
+      - amd64
+      - arm64
+      - arm
+      - riscv64
+      - ppc64le
+      - s390x
+    goarm:
+      - "7"
+    env:
+      - CGO_ENABLED=0
+    flags:
+      - -trimpath
+    ldflags:
+      - -s -w
+      - -X main.version={{.Version}}
+      - -X main.commit={{.Commit}}
+      - -X main.date={{.Date}}
+
+archives:
+  - id: merge-mv
+    formats: ["tar.gz"]
+    name_template: >-
+      {{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}
+      {{- with .Arm }}v{{ . }}{{ end -}}
+    files:
+      - README.md
+
+checksum:
+  name_template: "checksums.txt"
+  algorithm: sha256
+
+changelog:
+  sort: asc
+  filters:
+    exclude:
+      - "^docs:"
+      - "^test:"
+      - "^chore:"
+      - "^ci:"
+
+release:
+  github:
+    owner: NyaMisty
+    name: smart-file-move
+  header: |
+    ## merge-mv {{ .Tag }}
+
+    rename-only move with recursive directory merge — never copies data.
+    All binaries are fully static (CGO_ENABLED=0); verify with `checksums.txt`.
+  footer: |
+    Built with [goreleaser](https://goreleaser.com).
+
+snapshot:
+  version_template: "{{ incpatch .Version }}-next"

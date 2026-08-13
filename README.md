@@ -27,17 +27,29 @@ Linux 下的 **rename-only 移动工具**：像 Windows Explorer 一样移动文
 - 因此不存在「复制 ACL 时漏了某个 xattr」这类问题——测试里直接断言 `inode before == inode after`，比逐个比对元数据更强。
 - 只有「目录 + 目录」冲突时无法两全：保留**目标**目录 inode（语义明确规定），源目录元数据随之丢弃，源目录清空后 `rmdir`。
 
-## 构建
+## 构建 / 安装
 
 ```bash
-# 依赖：Linux, Go >= 1.24, golang.org/x/sys（唯一外部依赖）
+# 方式 1：从 GitHub Releases 下载预编译静态二进制（linux/amd64, arm64,
+# armv7, riscv64, ppc64le, s390x；附 checksums.txt 校验）
+#   https://github.com/NyaMisty/smart-file-move/releases
+
+# 方式 2：源码构建（依赖：Linux, Go >= 1.24, golang.org/x/sys — 唯一外部依赖）
 go build -o merge-mv ./cmd/merge-mv
+
+# 方式 3：go install
+go install github.com/NyaMisty/smart-file-move/cmd/merge-mv@latest
 
 # 运行测试
 go test ./...
+
+# 版本信息（release 构建注入 version/commit/date）
+./merge-mv --version
 ```
 
-产物是单一静态二进制（纯 Go，无 cgo）。
+产物是单一静态二进制（纯 Go，无 cgo）。发版由 GoReleaser 完成：
+维护者推送 `v*` tag，GitHub Actions 先跑 `go vet` + `go test`，
+再由 `.goreleaser.yml` 构建全部架构并发布到 Releases。
 
 ## 用法
 
@@ -205,11 +217,13 @@ N=100000 TOP=10 ./bench/bench.sh
 ## 项目结构
 
 ```text
-cmd/merge-mv/main.go       CLI：flags、退出码、信号处理、RLIMIT
+cmd/merge-mv/main.go       CLI：flags、退出码、信号处理、RLIMIT、版本信息
 internal/merge/merge.go    引擎：rename-first 合并算法（Linux 专用）
-internal/merge/merge_test.go  自动化测试（26 个用例）
+internal/merge/            自动化测试（引擎 + 白盒 within 用例）
 bench/bench.sh             benchmark：vs rsync / cp+rm
 scripts/smoke.sh           strace 验证 + CLI 冒烟（任意 Linux 可跑）
+.goreleaser.yml            静态多架构 release 构建
+.github/workflows/         tag 触发：测试 → goreleaser 发布
 ```
 
 ## 测试
