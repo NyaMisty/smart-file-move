@@ -37,6 +37,8 @@ archives:
       {{- with .Arm }}v{{ . }}{{ end -}}
     files:
       - README.md
+      - README.zh-CN.md
+      - LICENSE
 
 checksum:
   name_template: "checksums.txt"
